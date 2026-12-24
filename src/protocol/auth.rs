@@ -134,6 +134,8 @@ pub enum DeviceType {
     Linux = 6,
     #[serde(rename = "iot")]
     IoT = 7,
+    #[serde(rename = "ohos", alias = "harmonyos")]
+    HarmonyOS = 8,
 }
 
 impl Default for DeviceType {
@@ -152,6 +154,7 @@ impl DeviceType {
             DeviceType::Windows => "windows",
             DeviceType::Linux => "linux",
             DeviceType::IoT => "iot",
+            DeviceType::HarmonyOS => "ohos",
             DeviceType::Unknown => "unknown",
         }
     }
@@ -165,6 +168,7 @@ impl DeviceType {
             "windows" => DeviceType::Windows,
             "linux" | "freebsd" | "unix" => DeviceType::Linux,
             "iot" => DeviceType::IoT,
+            "ohos" | "harmonyos" => DeviceType::HarmonyOS,
             _ => DeviceType::Unknown,
         }
     }
@@ -222,6 +226,7 @@ fn dev_from_fb(t: fb::DeviceType) -> DeviceType {
         5 => DeviceType::Windows,
         6 => DeviceType::Linux,
         7 => DeviceType::IoT,
+        8 => DeviceType::HarmonyOS,
         _ => DeviceType::Unknown,
     }
 }
@@ -480,4 +485,15 @@ impl FlatBufferMessage for AuthorizationResponse {
             heartbeat_interval,
         })
     }
+}
+
+#[test]
+fn harmony_os_identity_round_trips_without_reassigning_linux() {
+    for (name, code) in [("linux", 6), ("iot", 7), ("ohos", 8)] {
+        let kind = DeviceType::from_str(name);
+        assert_eq!(dev_to_fb(kind).0, code);
+        assert_eq!(dev_from_fb(fb::DeviceType(code)), kind);
+        assert_eq!(serde_json::to_value(kind).unwrap(), name);
+    }
+    assert_eq!(DeviceType::from_str("HarmonyOS"), DeviceType::HarmonyOS);
 }

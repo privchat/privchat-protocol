@@ -50,6 +50,7 @@ enum DeviceType : ubyte {
   Windows  = 5,
   Linux    = 6,
   IoT      = 7,
+  HarmonyOS = 8,
 }
 
 /// Reason a connection is being closed.
